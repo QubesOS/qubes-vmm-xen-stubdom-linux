@@ -26,8 +26,8 @@ if test -e /bin/qrexec-agent; then
     mkdir -p /var/run/qubes
     USER=root qrexec-agent &
     touch /dev/mdev.log
-    mdev -d
 fi
+mdev -d
 
 # Extract audiovm parameter and remove them from dm_args
 audio_args=$(echo "$dm_args" | sed -n '/^-qubes-audio:/p')
