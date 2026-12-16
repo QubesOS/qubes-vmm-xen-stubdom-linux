@@ -15,6 +15,7 @@ STUBDOM_DISK_FILE= \
   rootfs/init \
   rootfs/qemu-ifup \
   rootfs/qemu-ifdown \
+  rootfs/vif-ifup \
   helpers/add-fd \
   helpers/vchan-socket-proxy
 

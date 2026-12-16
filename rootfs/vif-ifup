@@ -1,0 +1,19 @@
+#!/bin/sh
+
+set -e
+
+# Only the vif of the emulated NIC (nic0) belongs in br0.
+nodename=$(cat "/sys/class/net/$1/device/nodename")
+test "$nodename" = device/vif/0 || exit 0
+
+# Without an emulated NIC to serve (the guest unplugged it, or the qube
+# started without a net qube), the net qube may route the guest's IP to
+# this vif instead of the guest's own: drop it, as on unplug.
+if test -e /tmp/nic0-deleted || ! test -e /sys/class/net/br0; then
+    exec /etc/qemu-ifdown
+fi
+
+ip link set "$1" address fe:ff:ff:ff:ff:fe
+ip addr flush "$1"
+ip link set "$1" up
+brctl addif br0 "$1"

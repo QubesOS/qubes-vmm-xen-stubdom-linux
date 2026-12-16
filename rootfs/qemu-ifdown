@@ -2,5 +2,6 @@
 
 echo "$0 $*"
 
+touch /tmp/nic0-deleted
 echo vif-0 > /sys/bus/xen/drivers/vif/unbind
 xenstore-rm device/vif/0
