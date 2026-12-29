@@ -1,0 +1,39 @@
+From f194bed0733b0cd0a5348048510dee0b3e4ae783 Mon Sep 17 00:00:00 2001
+From: faycalbaklouti <133955468+faycalbaklouti@users.noreply.github.com>
+Date: Tue, 29 Dec 2026 03:30:36 +0000
+Subject: [PATCH] hw/xen: only consider 0000:00:02.0 an IGD
+
+is_igd_vga_passthrough() takes any VGA or Display class device for the
+IGD once igd-passthru is on. For a discrete GPU this maps the legacy VGA
+ports and memory of the host into the guest, and skips its option ROM.
+
+The IGD is always the Intel device at 0000:00:02.0. The callers that set
+up the VGA BIOS and the PCI slot already check the address, and the
+callers for the slot and the OpRegion check the vendor. Check both here
+too.
+---
+ include/hw/xen/xen_igd.h | 6 +++++-
+ 1 file changed, 5 insertions(+), 1 deletion(-)
+
+diff --git a/include/hw/xen/xen_igd.h b/include/hw/xen/xen_igd.h
+index 0a7917a..95fde0d 100644
+--- a/include/hw/xen/xen_igd.h
++++ b/include/hw/xen/xen_igd.h
+@@ -26,9 +26,13 @@ void xen_igd_passthrough_isa_bridge_create(XenPCIPassthroughState *s,
+ 
+ static inline bool is_igd_vga_passthrough(XenHostPCIDevice *dev)
+ {
++    /* The IGD is always at 0000:00:02.0, see XEN_PCI_IGD_* in xen_pt.h */
+     return (xen_igd_gfx_pt_enabled()
+             && ((dev->class_code >> 0x8) == PCI_CLASS_DISPLAY_VGA
+-                || (dev->class_code >> 0x8) == PCI_CLASS_DISPLAY_OTHER));
++                || (dev->class_code >> 0x8) == PCI_CLASS_DISPLAY_OTHER)
++            && dev->vendor_id == PCI_VENDOR_ID_INTEL
++            && dev->domain == 0 && dev->bus == 0 && dev->dev == 2
++            && dev->func == 0);
+ }
+ 
+ #endif
+-- 
+2.43.0
+
